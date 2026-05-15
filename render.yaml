@@ -1,0 +1,40 @@
+# Configuración de despliegue para Render
+# Define dos servicios: API (backend) y Frontend (static site)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # ---- Backend: Web Service ----
+  - type: web
+    name: task-manager-api
+    runtime: node
+    repo: https://github.com/tu-usuario/task-manager  # <-- REEMPLAZA con tu repo
+    branch: main
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: PORT
+        value: 3001
+      - key: DB_PATH
+        value: /data/tasks.db
+      - key: CORS_ORIGIN
+        value: https://task-manager-frontend.onrender.com  # <-- REEMPLAZA con la URL real
+    disk:
+      name: sqlite-data
+      mountPath: /data
+      sizeGB: 1
+
+  # ---- Frontend: Static Site ----
+  - type: static
+    name: task-manager-frontend
+    repo: https://github.com/tu-usuario/task-manager  # <-- REEMPLAZA con tu repo
+    branch: main
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://task-manager-api.onrender.com  # <-- REEMPLAZA con la URL real
